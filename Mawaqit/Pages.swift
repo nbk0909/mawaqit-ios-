@@ -78,14 +78,14 @@ struct QuranListView: View {
             SearchField(placeholder: "ابحث عن سورة", text: $q)
             if store.s.lastSurah > 0 && store.s.lastSurah <= Q.count {
                 NavigationLink(value: Route.surah(store.s.lastSurah)) {
-                    RowLabel(num: store.s.lastSurah, title: "متابعة القراءة: سورة " + Q[store.s.lastSurah - 1].name, highlight: true)
+                    RowLabel(num: store.s.lastSurah, title: "متابعة القراءة: سورة \(Q[store.s.lastSurah - 1].name)", highlight: true)
                 }
             }
             LazyVStack(spacing: 0) {
                 ForEach(Array(Q.enumerated()), id: \.offset) { i, s in
                     if qq.isEmpty || norm(s.name).contains(qq) {
                         NavigationLink(value: Route.surah(i + 1)) {
-                            RowLabel(num: i + 1, title: "سورة " + s.name, sub: s.kind + " · " + String(s.ayat.count) + " آية")
+                            RowLabel(num: i + 1, title: "سورة \(s.name)", sub: "\(s.kind) · \(s.ayat.count) آية")
                         }
                     }
                 }
@@ -126,10 +126,13 @@ struct SurahView: View {
     var body: some View {
         let Q = Content.shared.quran
         let idx = max(1, min(114, n))
-        let s = Q[idx - 1]
-        let size = 25 * store.s.readerScale
-        Page(title: "سورة " + s.name, showSize: true) {
-            Text("سورة " + s.name + " · " + s.kind + " · آياتها " + String(s.ayat.count))
+        let s: Surah = Q[idx - 1]
+        let size: Double = 25.0 * store.s.readerScale
+        let title: String = "سورة \(s.name)"
+        let header: String = "سورة \(s.name) · \(s.kind) · آياتها \(s.ayat.count)"
+        let attr: AttributedString = surahText(s, size: size)
+        Page(title: title, showSize: true) {
+            Text(header)
                 .font(.system(size: 16, weight: .heavy)).foregroundColor(store.p.brown)
                 .frame(maxWidth: .infinity).padding(12)
                 .background(store.p.box, in: RoundedRectangle(cornerRadius: 16)).padding(.bottom, 10)
@@ -137,7 +140,7 @@ struct SurahView: View {
                 Text("بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ").font(.custom("AmiriQuran-Regular", size: size)).foregroundColor(store.p.brown)
                     .frame(maxWidth: .infinity).padding(.bottom, 14)
             }
-            Text(surahText(s, size: size))
+            Text(attr)
                 .lineSpacing(size * 0.9)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -158,7 +161,8 @@ struct SurahView: View {
             var a = AttributedString(v + " ")
             a.font = .custom("AmiriQuran-Regular", size: size)
             a.foregroundColor = store.p.txt
-            var m = AttributedString("﴿" + arabicDigits(i + 1) + "﴾ ")
+            let num: String = arabicDigits(i + 1)
+            var m = AttributedString("﴿\(num)﴾ ")
             m.font = .custom("AmiriQuran-Regular", size: size)
             m.foregroundColor = store.p.brown
             out += a
@@ -178,7 +182,7 @@ struct DuasView: View {
             SearchField(placeholder: "ابحث في عناوين الأدعية والزيارات", text: $q)
             if qq.count < 2 {
                 ForEach(Content.shared.sections, id: \.id) { s in
-                    NavigationLink(value: Route.duaSection(s.id)) { RowLabel(title: s.title, sub: s.sub + " · " + String(s.heads.count) + " فصل") }
+                    NavigationLink(value: Route.duaSection(s.id)) { RowLabel(title: s.title, sub: "\(s.sub) · \(s.heads.count) فصل") }
                 }
             } else {
                 let res = Content.shared.sortedTexts.filter { norm($0.title).contains(qq) }.prefix(80)
@@ -201,7 +205,7 @@ struct DuaSectionView: View {
         let s = Content.shared.sections.first { $0.id == id }
         Page(title: s?.title.components(separatedBy: "—").last?.trimmingCharacters(in: .whitespaces) ?? "") {
             ForEach(s?.heads ?? [], id: \.id) { h in
-                NavigationLink(value: Route.duaHead(h.id)) { RowLabel(title: h.title, sub: String(h.texts.count) + " نص") }
+                NavigationLink(value: Route.duaHead(h.id)) { RowLabel(title: h.title, sub: "\(h.texts.count) نص") }
             }
         }
     }
@@ -265,6 +269,7 @@ struct QiblaView: View {
         let q = (qRaw + 360).truncatingRemainder(dividingBy: 360)
         let dist = 6371 * acos(sin(p1) * sin(p2) + cos(p1) * cos(p2) * cos(dl))
         let hd = store.heading
+        let distText: String = "\(L.name) · المسافة إلى الكعبة نحو \(Int(dist.rounded())) كم"
         Page(title: "اتجاه القبلة") {
             ZStack {
                 Circle().fill(store.p.card).overlay(Circle().stroke(store.p.line, lineWidth: 3))
@@ -293,12 +298,13 @@ struct QiblaView: View {
                 Text("زاوية القبلة من الشمال الجغرافي").font(.system(size: 15, weight: .bold)).foregroundColor(store.p.muted).frame(maxWidth: .infinity)
                 Text(String(format: "%.1f°", q)).font(.system(size: 40, weight: .heavy, design: .rounded)).foregroundColor(store.p.brown)
                     .environment(\.layoutDirection, .leftToRight).frame(maxWidth: .infinity)
-                Text(L.name + " · المسافة إلى الكعبة نحو " + String(Int(dist.rounded())) + " كم")
+                Text(distText)
                     .font(.system(size: 13.5, weight: .bold)).foregroundColor(store.p.muted).frame(maxWidth: .infinity)
             }
             if let h = hd {
                 let diff = ((q - h) + 540).truncatingRemainder(dividingBy: 360) - 180
-                Text(abs(diff) < 4 ? "✓ أنت الآن باتجاه القبلة" : "استدر " + String(Int(abs(diff).rounded())) + "° " + (diff > 0 ? "يميناً" : "يساراً"))
+                let turn: String = abs(diff) < 4 ? "✓ أنت الآن باتجاه القبلة" : "استدر \(Int(abs(diff).rounded()))° \(diff > 0 ? "يميناً" : "يساراً")"
+                Text(turn)
                     .font(.system(size: 18, weight: .heavy)).foregroundColor(abs(diff) < 4 ? Palette.hex(0x2f7d4f) : store.p.txt)
                     .frame(maxWidth: .infinity)
             } else {
@@ -367,13 +373,13 @@ struct TasbihView: View {
             while i < 2 && r >= Z[i].1 { r -= Z[i].1; i += 1 }
             if st.z >= 100 { lbl = "تقبّل الله"; cnt = 100 } else { lbl = Z[i].0; cnt = r }
             pct = Double(st.z) / 100
-            sub = "المجموع " + String(st.z) + " من 100"
+            sub = "المجموع \(st.z) من 100"
         } else {
             lbl = "سبحان الله"; cnt = st.free
             if st.target > 0 {
                 let m = st.free % st.target
                 pct = Double(m == 0 && st.free > 0 ? st.target : m) / Double(st.target)
-                sub = "الهدف " + String(st.target) + " · الدورات " + String(st.free / st.target)
+                sub = "الهدف \(st.target) · الدورات \(st.free / st.target)"
             } else { sub = "بلا هدف" }
         }
         return Page(title: zahra ? "تسبيح الزهراء (ع)" : "عداد التسبيح") {
@@ -419,7 +425,7 @@ struct SajdaView: View {
             BigCounter(count: String(store.s.sajda.today), label: "سجدة اليوم", pct: 0) {
                 store.s.sajda.today += 1; store.s.sajda.total += 1; haptic(false)
             }
-            Muted(text: "المجموع الكلي: " + String(store.s.sajda.total), center: true)
+            Muted(text: "المجموع الكلي: \(store.s.sajda.total)", center: true)
             HStack(spacing: 10) {
                 Button { if store.s.sajda.today > 0 { store.s.sajda.today -= 1; store.s.sajda.total -= 1 } } label: { Text("− تراجع") }
                     .buttonStyle(BrownButton(ghost: true))
@@ -457,7 +463,7 @@ struct QadaView: View {
                     store.s.qada.fajr += days; store.s.qada.dhuhr += days; store.s.qada.asr += days
                     store.s.qada.maghrib += days; store.s.qada.isha += days
                     if fast { store.s.qada.fast += yy * 30 }
-                    store.showToast("أُضيف " + String(days) + " يوماً")
+                    store.showToast("أُضيف \(days) يوماً")
                 } label: { Text("إضافة إلى ما عليّ").frame(maxWidth: .infinity) }
                 .buttonStyle(BrownButton())
                 Muted(text: "الحساب تقريبي: السنة 354 يوماً هجرياً والشهر 30 يوماً. للتكليف والكفارات راجع رسالة مرجعك.")
@@ -523,9 +529,9 @@ struct KhatmaView: View {
         Page(title: "الختمة") {
             BoxV {
                 Text("الأجزاء المقروءة في الختمة الحالية").font(.system(size: 13.5, weight: .bold)).foregroundColor(store.p.muted).frame(maxWidth: .infinity)
-                Text(String(st.done.count) + " / 30").font(.system(size: 38, weight: .heavy, design: .rounded)).foregroundColor(store.p.brown)
+                Text("\(st.done.count) / 30" as String).font(.system(size: 38, weight: .heavy, design: .rounded)).foregroundColor(store.p.brown)
                     .environment(\.layoutDirection, .leftToRight).frame(maxWidth: .infinity)
-                Text("الختمات المكتملة: " + String(st.count)).font(.system(size: 13.5, weight: .bold)).foregroundColor(store.p.muted).frame(maxWidth: .infinity)
+                Text("الختمات المكتملة: \(st.count)" as String).font(.system(size: 13.5, weight: .bold)).foregroundColor(store.p.muted).frame(maxWidth: .infinity)
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
                 ForEach(1...30, id: \.self) { j in
@@ -615,10 +621,10 @@ struct OccasionsView: View {
                     .frame(width: 58).padding(.vertical, 6).background(store.p.box, in: RoundedRectangle(cornerRadius: 12))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(x.t).font(.system(size: 15.5, weight: .heavy)).multilineTextAlignment(.leading)
-                        Text(WD_AR[f.wd] + " " + String(f.d) + " " + MON_AR[f.m - 1] + " " + String(f.y)).font(.system(size: 12.5, weight: .bold)).foregroundColor(store.p.muted)
+                        Text("\(WD_AR[f.wd]) \(f.d) \(MON_AR[f.m - 1]) \(f.y)" as String).font(.system(size: 12.5, weight: .bold)).foregroundColor(store.p.muted)
                     }
                     Spacer(minLength: 4)
-                    Text(x.i == 0 ? "اليوم" : x.i == 1 ? "غداً" : "بعد\n" + String(x.i) + " يوم")
+                    Text(x.i == 0 ? "اليوم" : x.i == 1 ? "غداً" : "بعد\n\(x.i) يوم" as String)
                         .font(.system(size: 12, weight: .heavy)).foregroundColor(store.p.brown).multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, 14).padding(.vertical, 12)
@@ -626,7 +632,7 @@ struct OccasionsView: View {
                 .overlay(RoundedRectangle(cornerRadius: 16).stroke(store.p.line, lineWidth: 1.5))
                 .padding(.bottom, 8)
             }
-            Muted(text: "التواريخ الهجرية محسوبة بتقويم أم القرى مع تعديل " + String(store.s.hijriAdj) + " يوم (يُغيَّر من الإعدادات)، وقد تختلف بيوم حسب ثبوت الهلال. بعض المناسبات فيها أكثر من رواية.")
+            Muted(text: "التواريخ الهجرية محسوبة بتقويم أم القرى مع تعديل \(store.s.hijriAdj) يوم (يُغيَّر من الإعدادات)، وقد تختلف بيوم حسب ثبوت الهلال. بعض المناسبات فيها أكثر من رواية.")
         }
     }
 }
@@ -644,14 +650,14 @@ struct QuizView: View {
             if i >= order.count {
                 BoxV {
                     Text("نتيجتك").font(.system(size: 14, weight: .bold)).foregroundColor(store.p.muted).frame(maxWidth: .infinity)
-                    Text(String(score) + " / " + String(order.count)).font(.system(size: 46, weight: .heavy, design: .rounded)).foregroundColor(store.p.brown)
+                    Text("\(score) / \(order.count)" as String).font(.system(size: 46, weight: .heavy, design: .rounded)).foregroundColor(store.p.brown)
                         .environment(\.layoutDirection, .leftToRight).frame(maxWidth: .infinity)
                     Button { order = Array(0..<QUIZ.count).shuffled(); i = 0; score = 0; picked = nil } label: { Text("إعادة") }
                         .buttonStyle(BrownButton()).frame(maxWidth: .infinity)
                 }
             } else {
                 let q = QUIZ[order[i]]
-                Muted(text: "السؤال " + String(i + 1) + " من " + String(order.count) + " · النتيجة " + String(score))
+                Muted(text: "السؤال \(i + 1) من \(order.count) · النتيجة \(score)")
                 BoxV { Text(q.0).font(.system(size: 19, weight: .heavy)).lineSpacing(6) }
                 ForEach(Array(q.1.enumerated()), id: \.offset) { j, o in
                     Button {
@@ -708,7 +714,7 @@ struct LearnView: View {
                         Text(String(n + 1)).font(.system(size: 15, weight: .heavy, design: .rounded)).foregroundColor(.white)
                             .frame(width: 30, height: 30).background(store.p.btn, in: RoundedRectangle(cornerRadius: 10))
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(s.0).font(.system(size: 15.5, weight: .heavy)) + Text(" " + s.1).font(.system(size: 15.5, weight: .semibold))
+                            Text("\(s.0) \(s.1)" as String).font(.system(size: 15.5, weight: .semibold))
                             if let q = s.2 { Text(q).font(.custom("Amiri-Regular", size: 19)).foregroundColor(store.p.brown) }
                         }
                         .lineSpacing(6)
