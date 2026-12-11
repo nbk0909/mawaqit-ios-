@@ -19,10 +19,9 @@ jobs:
           xcodebuild -project Mawaqit.xcodeproj -scheme Mawaqit -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tee build.log | grep -E "error:|warning: unre|BUILD" || true
-          test -d build/Build/Products/Release-iphoneos/Mawaqit.app
-      - name: Show errors
-        if: failure()
-        run: grep -E "error:" build.log | head -80 || true
+          grep -E "error:" build.log | sort -u | head -45 | while IFS= read -r l; do echo "::error::${l#*/Mawaqit/}"; done
+          grep -q "BUILD SUCCEEDED" build.log
+          test -f build/Build/Products/Release-iphoneos/Mawaqit.app/Mawaqit
       - name: Package
         run: |
           mkdir Payload
