@@ -1,0 +1,33 @@
+name: Mawaqit
+options:
+  bundleIdPrefix: com.ibrahim
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  Mawaqit:
+    type: application
+    platform: iOS
+    sources:
+      - path: Mawaqit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ibrahim.mawaqit
+        PRODUCT_NAME: Mawaqit
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+    info:
+      path: Mawaqit/Info.plist
+      properties:
+        CFBundleDisplayName: مواقيت
+        CFBundleDevelopmentRegion: ar
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSLocationWhenInUseUsageDescription: يستخدم التطبيق موقعك لحساب مواقيت الصلاة واتجاه القبلة.
+        UIAppFonts: [Amiri-Regular.ttf, AmiriQuran-Regular.ttf]
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationQueriesSchemes: [whatsapp, instagram-stories]
