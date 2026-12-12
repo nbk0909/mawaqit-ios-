@@ -80,7 +80,7 @@ struct DrawerView: View {
                     .autocorrectionDisabled()
             }
             .padding(.horizontal, 14).frame(height: 48)
-            .overlay(RoundedRectangle(cornerRadius: 18).stroke(store.isDark ? Palette.hex(0x3e3128) : Palette.hex(0xd6cdc7), lineWidth: 1.5))
+            .overlay(RoundedRectangle(cornerRadius: 18).stroke(store.isDark ? Palette.hex(0x352a4a) : Palette.hex(0xd6cde6), lineWidth: 1.5))
             .padding(.horizontal, 10).padding(.top, 12).padding(.bottom, 8)
 
             ScrollView {
@@ -171,7 +171,7 @@ struct DrawerView: View {
         }
         .padding(.horizontal, 18).padding(.vertical, 10)
         .background(p.sec, in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Palette.hex(0xd6cdc7), lineWidth: 1.5))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Palette.hex(0xd6cde6), lineWidth: 1.5))
     }
 
     var hits: [SearchHit] {
@@ -250,11 +250,11 @@ struct TimesCard: View {
         return VStack(spacing: 0) {
             VStack(spacing: 20) {
                 Text("مواقيت الصلاة").font(.system(size: 78, weight: .heavy)).foregroundColor(.white)
-                Text(L.name).font(.system(size: 46, weight: .bold)).foregroundColor(Palette.hex(0xeadccf))
+                Text(L.name).font(.system(size: 46, weight: .bold)).foregroundColor(Palette.hex(0xe4d9f5))
             }
-            .frame(maxWidth: .infinity).frame(height: 330).background(Palette.hex(0x6f513e))
-            Text("\(WD_AR[f.wd]) \(f.d) \(MON_AR[f.m - 1]) \(f.y)" as String).font(.system(size: 60, weight: .heavy)).foregroundColor(Palette.hex(0x2b201a)).padding(.top, 70)
-            Text(store.hijriStr(k)).font(.system(size: 46, weight: .bold)).foregroundColor(Palette.hex(0x6f513e)).padding(.top, 14).padding(.bottom, 40)
+            .frame(maxWidth: .infinity).frame(height: 330).background(Palette.hex(0x5b3a9e))
+            Text("\(WD_AR[f.wd]) \(f.d) \(MON_AR[f.m - 1]) \(f.y)" as String).font(.system(size: 60, weight: .heavy)).foregroundColor(Palette.hex(0x221a33)).padding(.top, 70)
+            Text(store.hijriStr(k)).font(.system(size: 46, weight: .bold)).foregroundColor(Palette.hex(0x5b3a9e)).padding(.top, 14).padding(.bottom, 40)
             ForEach(Array(rows.enumerated()), id: \.offset) { i, row in
                 let main = i == 1 || i == 3 || i == 5
                 let v = store.fmt(row.1)
@@ -266,16 +266,16 @@ struct TimesCard: View {
                         Text(v.t).font(.system(size: 64, weight: .heavy, design: .rounded))
                     }
                 }
-                .foregroundColor(main ? .white : Palette.hex(0x4a3426))
+                .foregroundColor(main ? .white : Palette.hex(0x3d2670))
                 .padding(.horizontal, 50).frame(height: 135)
-                .background(main ? Palette.hex(0x4a3426) : Palette.hex(0xece7e2), in: RoundedRectangle(cornerRadius: 36))
+                .background(main ? Palette.hex(0x3d2670) : Palette.hex(0xeee8f7), in: RoundedRectangle(cornerRadius: 36))
                 .padding(.horizontal, 70).padding(.bottom, 30)
             }
             Spacer()
-            Text("* صلاة الفجر بعد الأذان بـ \(Int(store.s.fajrDelay)) دقيقة للاحتياط" as String).font(.system(size: 34, weight: .bold)).foregroundColor(Palette.hex(0x8b786c)).padding(.bottom, 80)
+            Text("* صلاة الفجر بعد الأذان بـ \(Int(store.s.fajrDelay)) دقيقة للاحتياط" as String).font(.system(size: 34, weight: .bold)).foregroundColor(Palette.hex(0x7a6e90)).padding(.bottom, 80)
         }
         .frame(width: 1080, height: 1920)
-        .background(Palette.hex(0xf6f2ef))
+        .background(Palette.hex(0xf6f3fb))
         .environment(\.layoutDirection, .rightToLeft)
     }
 }

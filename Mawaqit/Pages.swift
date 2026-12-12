@@ -282,7 +282,7 @@ struct QiblaView: View {
                 Text("N").font(.system(size: 20, weight: .heavy)).foregroundColor(Palette.hex(0xb3261e)).offset(y: -92)
                 ZStack {
                     Triangle().fill(store.p.brown).frame(width: 22, height: 95).offset(y: -47)
-                    RoundedRectangle(cornerRadius: 3).fill(Palette.hex(0x2b201a)).frame(width: 24, height: 24).offset(y: -101)
+                    RoundedRectangle(cornerRadius: 3).fill(Palette.hex(0x221a33)).frame(width: 24, height: 24).offset(y: -101)
                     Rectangle().fill(Palette.hex(0xd4af37)).frame(width: 24, height: 4).offset(y: -105)
                 }
                 .rotationEffect(.degrees(q))
@@ -337,7 +337,7 @@ struct BigCounter: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                Circle().fill(store.p.dark).shadow(color: Palette.hex(0x4a3426).opacity(0.25), radius: 15, y: 10)
+                Circle().fill(store.p.dark).shadow(color: Palette.hex(0x3d2670).opacity(0.25), radius: 15, y: 10)
                 Circle().stroke(Color.white.opacity(0.15), lineWidth: 7).padding(8)
                 Circle().trim(from: 0, to: max(0, min(1, pct))).stroke(Palette.hex(0xecd9a6), style: StrokeStyle(lineWidth: 7, lineCap: .round))
                     .rotationEffect(.degrees(-90)).padding(8)

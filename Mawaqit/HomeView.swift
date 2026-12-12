@@ -175,7 +175,7 @@ struct HomeView: View {
         let name = store.en ? PNAME_EN[np.id]! : PNAME[np.id]!
         return HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(store.t("الصلاة القادمة", "Next prayer")).font(F(15)).foregroundColor(Palette.hex(0xdbcabd))
+                Text(store.t("الصلاة القادمة", "Next prayer")).font(F(15)).foregroundColor(Palette.hex(0xd9ccf0))
                 Text(name).font(F(30, .heavy)).foregroundColor(.white)
             }
             Spacer()
@@ -315,7 +315,7 @@ struct HomeView: View {
                     }
                     .font(F(15)).foregroundColor(p.ink2)
                     .padding(.horizontal, 14).frame(height: 43)
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(store.isDark ? Palette.hex(0x4a3a2f) : Palette.hex(0xd9cfc8), lineWidth: 1.5))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(store.isDark ? Palette.hex(0x3a2f4f) : Palette.hex(0xd9cfe8), lineWidth: 1.5))
                 }
             }
         }
@@ -344,7 +344,7 @@ struct HomeView: View {
         VStack(spacing: 0) {
             ShareLink(item: shareText()) {
                 HStack(spacing: 10) {
-                    Text(store.t("لدعم التطبيق، شاركه الآن مع", "Share the app with")).foregroundColor(Palette.hex(0xfff7ef))
+                    Text(store.t("لدعم التطبيق، شاركه الآن مع", "Share the app with")).foregroundColor(Palette.hex(0xf8f4ff))
                     Text(store.t("أحبابك", "loved ones")).foregroundColor(p.gold)
                 }
                 .font(.system(size: 18, weight: .heavy))
@@ -507,9 +507,9 @@ struct BrownButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 16, weight: .heavy))
-            .foregroundColor(ghost ? Palette.hex(0x6f513e) : .white)
+            .foregroundColor(ghost ? Palette.hex(0x5b3a9e) : .white)
             .padding(.horizontal, 18).padding(.vertical, 12)
-            .background(ghost ? Palette.hex(0xece7e2) : Palette.hex(0x6f513e), in: RoundedRectangle(cornerRadius: 14))
+            .background(ghost ? Palette.hex(0xeee8f7) : Palette.hex(0x5b3a9e), in: RoundedRectangle(cornerRadius: 14))
             .opacity(configuration.isPressed ? 0.75 : 1)
     }
 }

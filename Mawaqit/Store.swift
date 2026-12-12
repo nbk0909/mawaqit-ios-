@@ -267,14 +267,14 @@ struct Palette {
         Color(red: Double((h >> 16) & 0xff) / 255, green: Double((h >> 8) & 0xff) / 255, blue: Double(h & 0xff) / 255)
     }
 
-    static let light = Palette(hdr: hex(0x6f513e), bg: hex(0xf6f2ef), dark: hex(0x4a3426), card: hex(0xffffff), sel: hex(0xe8e2dd),
-                               box: hex(0xece7e2), txt: hex(0x2b201a), brown: hex(0x6f513e), muted: hex(0x8b786c), badge: hex(0xf6eae1),
-                               badgeTxt: hex(0xa65a2b), line: hex(0xefe9e4), sec: hex(0xf6f4f3), banner: hex(0xa08068), gold: hex(0xecd9a6),
-                               ink2: hex(0x4a3426), hijri: hex(0x5c4b40))
-    static let dark = Palette(hdr: hex(0x3b2b21), bg: hex(0x15100d), dark: hex(0x4a3426), card: hex(0x221a15), sel: hex(0x33281f),
-                              box: hex(0x211913), txt: hex(0xf2e9e2), brown: hex(0xd8b79c), muted: hex(0xa8968a), badge: hex(0x3b2b21),
-                              badgeTxt: hex(0xe3a982), line: hex(0x2b221c), sec: hex(0x1d1612), banner: hex(0x5b4232), gold: hex(0xe6cf93),
-                              ink2: hex(0xe7d7c9), hijri: hex(0xa8968a))
+    static let light = Palette(hdr: hex(0x5b3a9e), bg: hex(0xf6f3fb), dark: hex(0x3d2670), card: hex(0xffffff), sel: hex(0xe9e1f6),
+                               box: hex(0xeee8f7), txt: hex(0x221a33), brown: hex(0x5b3a9e), muted: hex(0x7a6e90), badge: hex(0xf0e8fb),
+                               badgeTxt: hex(0x6d3fc0), line: hex(0xe8e0f3), sec: hex(0xf7f4fc), banner: hex(0x7b5cc6), gold: hex(0xecd9a6),
+                               ink2: hex(0x3d2670), hijri: hex(0x4e4266))
+    static let dark = Palette(hdr: hex(0x2b1d4a), bg: hex(0x120d1c), dark: hex(0x3d2670), card: hex(0x1c1529), sel: hex(0x2a2040),
+                              box: hex(0x1a1426), txt: hex(0xefe8fa), brown: hex(0xc8b4f0), muted: hex(0xa296b8), badge: hex(0x2b1d4a),
+                              badgeTxt: hex(0xd3b8fb), line: hex(0x2a2138), sec: hex(0x17111f), banner: hex(0x3f2b6b), gold: hex(0xe6cf93),
+                              ink2: hex(0xe3d8f5), hijri: hex(0xa296b8))
     /// لون الأزرار الممتلئة
-    var btn: Color { Palette.hex(0x6f513e) }
+    var btn: Color { Palette.hex(0x5b3a9e) }
 }

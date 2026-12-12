@@ -95,7 +95,7 @@ struct RootView: View {
                         .font(.system(size: 15, weight: .bold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 18).padding(.vertical, 11)
-                        .background(Palette.hex(0x2b201a), in: RoundedRectangle(cornerRadius: 14))
+                        .background(Palette.hex(0x221a33), in: RoundedRectangle(cornerRadius: 14))
                         .padding(.bottom, 110)
                 }
                 .transition(.opacity)
