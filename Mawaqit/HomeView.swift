@@ -3,6 +3,7 @@ import SwiftUI
 struct MeaningInfo: Identifiable { let id = UUID(); let title: String; let body: String }
 
 struct HomeView: View {
+    @StateObject private var fatihaCloud = FatihaCloud.shared
     @EnvironmentObject var store: AppStore
     @Binding var path: [Route]
     @Binding var drawer: Bool
@@ -48,6 +49,7 @@ struct HomeView: View {
         .background(p.hdr.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { if viewKey == 0 { viewKey = store.autoDateKey() } }
+        .task { if !fatihaCloud.loaded { await fatihaCloud.refresh() } }
         .onReceive(tick) { d in
             now = d
             let k = store.autoDateKey()
@@ -335,7 +337,12 @@ struct HomeView: View {
 
     // ===== الشريط السفلي =====
     var tickerText: String {
-        let n = store.s.fatiha
+        var pub: [String] = []
+        for x in fatihaCloud.names {
+            let pre: String = S(x, "gender") == "f" ? "المرحومة " : "المرحوم "
+            pub.append(pre + S(x, "name"))
+        }
+        let n = pub + store.s.fatiha
         if n.isEmpty { return store.t("اضغط + لإهداء الفاتحة إلى أرواح موتاك", "Tap + to dedicate Al-Fatiha to your deceased loved ones") }
         return store.t("الفاتحة لـ ", "Al-Fatiha for: ") + n.joined(separator: "، ")
     }

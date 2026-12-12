@@ -3,7 +3,7 @@ import UserNotifications
 
 enum Route: Hashable {
     case quran, surah(Int), duas, duaSection(Int), duaHead(Int), text([Int]), qibla, tasbih(Bool), sajda, qada, khatma
-    case fatiha, occasions, quiz, learn, feedback, settings
+    case fatiha, occasions, quiz, learn, feedback, settings, obituaries, announcements, admin
 }
 
 struct Shortcut { let t: String; let icon: String?; let r: Route }
@@ -125,6 +125,9 @@ struct RouteView: View {
         case .qada: QadaView()
         case .khatma: KhatmaView(path: $path)
         case .fatiha: FatihaView(path: $path)
+        case .obituaries: ObituariesView()
+        case .announcements: AnnouncementsView()
+        case .admin: AdminView()
         case .occasions: OccasionsView()
         case .quiz: QuizView()
         case .learn: LearnView(path: $path)

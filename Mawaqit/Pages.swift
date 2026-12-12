@@ -556,11 +556,31 @@ struct KhatmaView: View {
 struct FatihaView: View {
     @EnvironmentObject var store: AppStore
     @Binding var path: [Route]
+    @StateObject private var cloud = FatihaCloud.shared
     @State private var name = ""
     var body: some View {
         Page(title: "اهداءات الفاتحة") {
             BoxV {
-                Text("أضف اسماً لإهداء ثواب سورة الفاتحة").font(.system(size: 16, weight: .heavy))
+                Text("إهداء ثواب سورة الفاتحة إلى أرواح المؤمنين والمؤمنات").font(.system(size: 16, weight: .heavy))
+                if cloud.names.isEmpty {
+                    Muted(text: cloud.loaded ? "لا توجد أسماء الآن." : "جارِ التحميل…")
+                } else {
+                    ForEach(Array(cloud.names.enumerated()), id: \.offset) { _, n in
+                        let pre = (S(n, "gender") == "f" ? "المرحومة " : "المرحوم ") as String
+                        Text(pre + S(n, "name")).font(.system(size: 16, weight: .heavy)).foregroundColor(store.p.brown)
+                    }
+                }
+                if cloud.total > 0 { Muted(text: "عدد الأسماء: \(cloud.total)") }
+            }
+            Button {
+                Task { await cloud.markRead() }
+                path.append(.surah(1))
+            } label: { Text("اقرأ سورة الفاتحة").frame(maxWidth: .infinity) }.buttonStyle(BrownButton())
+            Button { Task { await cloud.refresh() } } label: { Text("أسماء أخرى").frame(maxWidth: .infinity) }
+                .buttonStyle(BrownButton(ghost: true)).padding(.top, 10)
+
+            Text("أسماء خاصة بك").font(.system(size: 15, weight: .heavy)).padding(.top, 22).padding(.bottom, 8)
+            BoxV {
                 HStack {
                     TextField("مثال: المرحوم فلان بن فلان", text: $name)
                         .font(.system(size: 16, weight: .bold))
@@ -581,9 +601,9 @@ struct FatihaView: View {
                     }
                 }
             }
-            Button { path.append(.surah(1)) } label: { Text("اقرأ سورة الفاتحة").frame(maxWidth: .infinity) }.buttonStyle(BrownButton())
-            Muted(text: "الأسماء تُحفظ في جهازك وتظهر في الشريط أسفل الشاشة الرئيسية.")
+            Muted(text: "الأسماء الخاصة تُحفظ في جهازك فقط. الأسماء العامة يضيفها المدير من إدارة المحتوى وتبقى سنة.")
         }
+        .task { if !cloud.loaded { await cloud.refresh() } }
     }
 }
 
@@ -640,6 +660,7 @@ struct OccasionsView: View {
 // ===================== المسابقة =====================
 struct QuizView: View {
     @EnvironmentObject var store: AppStore
+    @State private var bank: [(String, [String], Int)] = QUIZ
     @State private var order: [Int] = Array(0..<QUIZ.count).shuffled()
     @State private var i = 0
     @State private var score = 0
@@ -652,11 +673,11 @@ struct QuizView: View {
                     Text("نتيجتك").font(.system(size: 14, weight: .bold)).foregroundColor(store.p.muted).frame(maxWidth: .infinity)
                     Text("\(score) / \(order.count)" as String).font(.system(size: 46, weight: .heavy, design: .rounded)).foregroundColor(store.p.brown)
                         .environment(\.layoutDirection, .leftToRight).frame(maxWidth: .infinity)
-                    Button { order = Array(0..<QUIZ.count).shuffled(); i = 0; score = 0; picked = nil } label: { Text("إعادة") }
+                    Button { restart() } label: { Text("إعادة") }
                         .buttonStyle(BrownButton()).frame(maxWidth: .infinity)
                 }
             } else {
-                let q = QUIZ[order[i]]
+                let q = bank[order[i]]
                 Muted(text: "السؤال \(i + 1) من \(order.count) · النتيجة \(score)")
                 BoxV { Text(q.0).font(.system(size: 19, weight: .heavy)).lineSpacing(6) }
                 ForEach(Array(q.1.enumerated()), id: \.offset) { j, o in
@@ -676,6 +697,22 @@ struct QuizView: View {
                 }
             }
         }
+        .task { await loadCloud() }
+    }
+
+    func restart() { order = Array(0..<bank.count).shuffled(); i = 0; score = 0; picked = nil }
+
+    func loadCloud() async {
+        guard let rows = try? await Cloud.rows("quiz_questions", "select=question,options,correct&active=eq.true") else { return }
+        var add: [(String, [String], Int)] = []
+        for r in rows {
+            let o = r["options"] as? [String] ?? []
+            let c = I(r, "correct")
+            if o.count >= 2, c >= 0, c < o.count { add.append((S(r, "question"), o, c)) }
+        }
+        if add.isEmpty { return }
+        bank = add + QUIZ
+        if i == 0 && picked == nil { restart() }
     }
 
     func color(_ j: Int, _ ok: Int) -> Color {
