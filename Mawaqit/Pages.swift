@@ -621,10 +621,10 @@ struct OccasionsView: View {
         var seen = Set<String>()
         for (i, x) in days.enumerated() {
             let isLast = i + 1 < days.count && days[i + 1].1.m != x.1.m
-            for o in OCCASIONS where o.0 == x.1.m && (o.1 == x.1.d || (o.1 == 0 && isLast)) {
-                if seen.contains(o.2) { continue }
-                seen.insert(o.2)
-                list.append(OccItem(k: x.0, h: x.1, t: o.2, i: i))
+            for t in occasionsOn(x.1, lastDay: isLast) {
+                if seen.contains(t) { continue }
+                seen.insert(t)
+                list.append(OccItem(k: x.0, h: x.1, t: t, i: i))
             }
         }
         return list

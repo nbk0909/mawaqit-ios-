@@ -39,6 +39,7 @@ struct HomeView: View {
                     cards
                     fajrNote
                     grid
+                    occasionCard
                     worksSection
                 }
                 .padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 24)
@@ -274,6 +275,44 @@ struct HomeView: View {
         .background(p.box, in: RoundedRectangle(cornerRadius: 20))
     }
 
+    // ===== مناسبة اليوم =====
+    var occasionInfo: (title: String, text: String, sub: String) {
+        let adj = store.s.hijriAdj
+        for i in 0..<60 {
+            let k = viewKey + Double(i) * DAY_MS
+            let h = hijriParts(k, adj: adj)
+            let last = hijriParts(k + DAY_MS, adj: adj).m != h.m
+            let list = occasionsOn(h, lastDay: last)
+            if list.isEmpty { continue }
+            let txt = list.joined(separator: "\n")
+            if i == 0 { return (store.t("مناسبة اليوم", "Today's occasion"), txt, "") }
+            let f = fromKey(k)
+            let when: String = i == 1 ? "غداً" : "بعد \(i) يوم"
+            let sub = "\(h.d) \(HMON[h.m - 1]) · \(WD_AR[f.wd]) \(f.d) \(MON_AR[f.m - 1]) · \(when)"
+            return (store.t("المناسبة القادمة", "Next occasion"), txt, sub)
+        }
+        return ("", "", "")
+    }
+
+    @ViewBuilder var occasionCard: some View {
+        let o = occasionInfo
+        if !o.text.isEmpty {
+            Button { path.append(.occasions) } label: {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(o.title).font(F(14.5)).foregroundColor(p.ink2)
+                    Text(o.text).font(F(18, .heavy)).foregroundColor(p.txt)
+                        .multilineTextAlignment(.leading).lineSpacing(6)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !o.sub.isEmpty { Text(o.sub).font(F(12.5)).foregroundColor(p.muted) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 18).padding(.vertical, 16)
+                .background(p.box, in: RoundedRectangle(cornerRadius: 20))
+            }
+            .padding(.top, 12)
+        }
+    }
+
     // ===== أعمال اليوم =====
     func worksContext() -> (night: Bool, wd: Int) {
         let L = store.loc(), n = nowLoc(L)
@@ -291,7 +330,7 @@ struct HomeView: View {
         let title = store.en ? (c.night ? "Deeds of the eve of " : "Deeds of ") + WD_EN[c.wd] : (c.night ? "أعمال ليلة " : "أعمال يوم ") + WD_AR[c.wd]
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 9) {
-                Image(systemName: "moon.fill")
+                Image(systemName: c.night ? "moon.fill" : "calendar.badge.checkmark")
                 Text(title)
             }
             .font(F(17, .heavy)).foregroundColor(p.brown)
