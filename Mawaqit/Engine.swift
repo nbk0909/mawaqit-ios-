@@ -123,7 +123,7 @@ enum Sun {
         r.maghribFadEnd = fl(hourAngleTime(y, m, d, L, -S.maghribFadAngle, 1))
         r.midnight = fl((sunset + fajrH + 24) / 2)
         r.maghrib = fl(maghribH)
-        r.pFajr = r.fajr + S.fajrDelay
+        r.pFajr = S.fajrMode == "angle" ? fl(hourAngleTime(y, m, d, L, -S.fajrPrayerAngle, -1)) : r.fajr + S.fajrDelay
         r.pDhuhr = r.zawal + S.dhuhrDelay
         r.pMaghrib = r.maghrib + S.maghribDelay
         return r

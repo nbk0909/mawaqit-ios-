@@ -4,6 +4,7 @@ struct MeaningInfo: Identifiable { let id = UUID(); let title: String; let body:
 
 struct HomeView: View {
     @StateObject private var fatihaCloud = FatihaCloud.shared
+    @StateObject private var occStore = OccStore.shared
     @EnvironmentObject var store: AppStore
     @Binding var path: [Route]
     @Binding var drawer: Bool
@@ -51,6 +52,7 @@ struct HomeView: View {
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { if viewKey == 0 { viewKey = store.autoDateKey() } }
         .task { if !fatihaCloud.loaded { await fatihaCloud.refresh() } }
+        .task { await occStore.refresh() }
         .onReceive(tick) { d in
             now = d
             let k = store.autoDateKey()
@@ -81,7 +83,7 @@ struct HomeView: View {
                 HStack(spacing: 14) {
                     Button { store.s.lang = store.en ? "ar" : "en" } label: {
                         HStack(spacing: 7) {
-                            Image(systemName: "character.bubble").font(.system(size: 18))
+                            Image(systemName: "translate").font(.system(size: 18))
                             Text(store.en ? "EN" : "AR").font(.system(size: 14, weight: .heavy))
                         }
                         .foregroundColor(.white)
@@ -140,7 +142,8 @@ struct HomeView: View {
         var pre = ""
         if k == tk { pre = store.t("اليوم", "Today") } else if k == tk + DAY_MS { pre = store.t("غداً", "Tomorrow") } else if k == tk - DAY_MS { pre = store.t("أمس", "Yesterday") }
         let main = en ? "\(WD_EN[f.wd].prefix(3)) \(f.d) \(MON_EN[f.m - 1].prefix(3)) \(f.y)" : "\(WD_AR[f.wd]) \(f.d) \(MON_AR[f.m - 1]) \(f.y)"
-        if pre.isEmpty { return main }
+        _ = pre  // التطبيق الأصلي يعرض التاريخ بلا «اليوم/غداً/أمس»
+        return main
         return en ? pre + ", " + main : pre + " " + main
     }
 
@@ -208,7 +211,7 @@ struct HomeView: View {
                         HStack(alignment: .top, spacing: 1) {
                             Text(store.en ? PNAME_EN[it.0]! : PNAME[it.0]!).font(F(16, .heavy)).foregroundColor(p.brown)
                                 .lineLimit(1).minimumScaleFactor(0.7)
-                            if it.0 == "fajr" && store.s.fajrDelay > 0 { Text("*").font(F(14)).foregroundColor(p.brown) }
+                            if it.0 == "fajr" && store.times(viewKey).pFajr > store.times(viewKey).fajr { Text("*").font(F(14)).foregroundColor(p.brown) }
                         }
                         Text(store.fmt(it.1).t).font(N(29)).foregroundColor(p.txt)
                     }
@@ -224,7 +227,9 @@ struct HomeView: View {
     func prayerMeaning(_ id: String) -> MeaningInfo {
         let S = store.s
         switch id {
-        case "pfajr": return MeaningInfo(title: "صلاة الفجر", body: "وقت صلاة الصبح المعتمد في الجدول، وهو وقت الأذان مضافاً إليه \(Int(S.fajrDelay)) دقيقة للاحتياط.")
+        case "pfajr":
+            let dly = Int(store.times(viewKey).pFajr - store.times(viewKey).fajr)
+            return MeaningInfo(title: "صلاة الفجر", body: "وقت صلاة الصبح المعتمد في الجدول، وهو بعد وقت الأذان بـ \(dly) دقيقة للاحتياط.")
         case "pdhuhr": return MeaningInfo(title: "الظهرين", body: "وقت صلاتي الظهر والعصر، وهو زوال الشمس مضافاً إليه \(Int(S.dhuhrDelay)) دقيقة للاحتياط.")
         default:
             let b = S.maghribMode == "angle"
@@ -235,8 +240,8 @@ struct HomeView: View {
     }
 
     @ViewBuilder var fajrNote: some View {
-        if store.s.fajrDelay > 0 {
-            let n = Int(store.s.fajrDelay)
+        if store.times(viewKey).pFajr > store.times(viewKey).fajr {
+            let n = Int(store.times(viewKey).pFajr - store.times(viewKey).fajr)
             let msg: String = store.en ? "* Fajr prayer is set \(n) minutes after the adhan as a precaution." : "* تم تأخير وقت صلاة الفجر عن وقت الأذان للاحتياط (\(n) دقيقة)."
             Text(msg)
                 .font(F(11.5)).foregroundColor(p.hijri).multilineTextAlignment(.center)
@@ -265,45 +270,30 @@ struct HomeView: View {
                     }
                 }
             }
-            HStack(spacing: 6) {
-                Image(systemName: "hand.tap")
-                Text(store.t("اضغط على أي وقت لمعرفة معناه", "Tap any time to learn its meaning"))
-            }
-            .font(F(12)).foregroundColor(p.ink2)
         }
         .padding(.top, 14).padding(.bottom, 10).padding(.horizontal, 6)
         .background(p.box, in: RoundedRectangle(cornerRadius: 20))
     }
 
-    // ===== مناسبة اليوم =====
-    var occasionInfo: (title: String, text: String, sub: String) {
+    // ===== مناسبة اليوم (كما في التطبيق الأصلي: مناسبات اليوم فقط) =====
+    var todayOccasions: [String] {
         let adj = store.s.hijriAdj
-        for i in 0..<60 {
-            let k = viewKey + Double(i) * DAY_MS
-            let h = hijriParts(k, adj: adj)
-            let last = hijriParts(k + DAY_MS, adj: adj).m != h.m
-            let list = occasionsOn(h, lastDay: last)
-            if list.isEmpty { continue }
-            let txt = list.joined(separator: "\n")
-            if i == 0 { return (store.t("مناسبة اليوم", "Today's occasion"), txt, "") }
-            let f = fromKey(k)
-            let when: String = i == 1 ? "غداً" : "بعد \(i) يوم"
-            let sub = "\(h.d) \(HMON[h.m - 1]) · \(WD_AR[f.wd]) \(f.d) \(MON_AR[f.m - 1]) · \(when)"
-            return (store.t("المناسبة القادمة", "Next occasion"), txt, sub)
-        }
-        return ("", "", "")
+        let h = hijriParts(viewKey, adj: adj)
+        let last = hijriParts(viewKey + DAY_MS, adj: adj).m != h.m
+        return occasionsOn(h, lastDay: last)
     }
 
     @ViewBuilder var occasionCard: some View {
-        let o = occasionInfo
-        if !o.text.isEmpty {
+        let list = todayOccasions
+        if !list.isEmpty {
             Button { path.append(.occasions) } label: {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(o.title).font(F(14.5)).foregroundColor(p.ink2)
-                    Text(o.text).font(F(18, .heavy)).foregroundColor(p.txt)
-                        .multilineTextAlignment(.leading).lineSpacing(6)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if !o.sub.isEmpty { Text(o.sub).font(F(12.5)).foregroundColor(p.muted) }
+                    Text(store.t("مناسبة اليوم", "Today's occasion")).font(F(14.5)).foregroundColor(p.ink2)
+                    ForEach(Array(list.enumerated()), id: \.offset) { _, t in
+                        Text((list.count > 1 ? "- " + t : t) as String).font(F(17.5, .heavy)).foregroundColor(p.txt)
+                            .multilineTextAlignment(.leading).lineSpacing(6)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 18).padding(.vertical, 16)

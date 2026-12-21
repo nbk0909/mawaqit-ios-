@@ -31,6 +31,8 @@ struct SettingsData: Codable {
     var maghribMin: Double = 15
     var maghribAngle: Double = 4
     var fajrDelay: Double = 14
+    var fajrMode = "angle"
+    var fajrPrayerAngle: Double = 15
     var dhuhrDelay: Double = 2
     var maghribDelay: Double = 0
     var hijriAdj = -1
@@ -62,6 +64,7 @@ struct SettingsData: Codable {
         fajrAngle = v(.fajrAngle, d.fajrAngle); fajrFadAngle = v(.fajrFadAngle, d.fajrFadAngle)
         maghribFadAngle = v(.maghribFadAngle, d.maghribFadAngle); maghribMode = v(.maghribMode, d.maghribMode)
         maghribMin = v(.maghribMin, d.maghribMin); maghribAngle = v(.maghribAngle, d.maghribAngle)
+        fajrMode = v(.fajrMode, d.fajrMode); fajrPrayerAngle = v(.fajrPrayerAngle, d.fajrPrayerAngle)
         fajrDelay = v(.fajrDelay, d.fajrDelay); dhuhrDelay = v(.dhuhrDelay, d.dhuhrDelay); maghribDelay = v(.maghribDelay, d.maghribDelay)
         hijriAdj = v(.hijriAdj, d.hijriAdj); h24 = v(.h24, d.h24); alert = v(.alert, d.alert); alertSunrise = v(.alertSunrise, d.alertSunrise)
         theme = v(.theme, d.theme); lang = v(.lang, d.lang); zoom = v(.zoom, d.zoom)

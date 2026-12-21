@@ -812,7 +812,15 @@ struct SettingsView: View {
                 }.tint(store.p.btn).disabled(!store.s.alert)
                 Muted(text: "التنبيه يصلك حتى والتطبيق مغلق. يُجدول لثلاثة أسابيع قادمة، ويتجدد كلما فتحت التطبيق.")
             }
-            stepRow("تأخير صلاة الفجر عن الأذان (دقيقة)", \.fajrDelay, 0, 30)
+            BoxV {
+                Text("حساب وقت صلاة الفجر").font(.system(size: 16, weight: .heavy))
+                Picker("", selection: Binding(get: { store.s.fajrMode }, set: { store.s.fajrMode = $0; store.rescheduleNotifications() })) {
+                    Text("زاوية تحت الأفق").tag("angle")
+                    Text("دقائق بعد الأذان").tag("min")
+                }
+                .pickerStyle(.segmented)
+            }
+            if store.s.fajrMode == "angle" { stepRow("زاوية صلاة الفجر (درجة)", \.fajrPrayerAngle, 12, 17) } else { stepRow("تأخير صلاة الفجر عن الأذان (دقيقة)", \.fajrDelay, 0, 30) }
             stepRow("احتياط الظهرين بعد الزوال (دقيقة)", \.dhuhrDelay, 0, 15)
             BoxV {
                 Text("حساب وقت العشائين").font(.system(size: 16, weight: .heavy))
@@ -835,14 +843,14 @@ struct SettingsView: View {
                 Toggle(isOn: Binding(get: { store.s.h24 }, set: { store.s.h24 = $0 })) { Text("نظام 24 ساعة").font(.system(size: 16, weight: .heavy)) }.tint(store.p.btn)
             }
             Button { confirmReset = true } label: { Text("استعادة الإعدادات الافتراضية").frame(maxWidth: .infinity) }.buttonStyle(BrownButton(ghost: true))
-            Muted(text: "الحساب فلكي ومعاير على جدول مدينة الكويت: الفجر 18°، العشائين بعد الغروب بـ 15 دقيقة، والفجر مؤخر 14 دقيقة للاحتياط.")
+            Muted(text: "الحساب فلكي ومعاير على جدول مدينة الكويت: الفجر 18°، العشائين بعد الغروب بـ 15 دقيقة، وصلاة الفجر عند 15° تحت الأفق، فيتغيّر الاحتياط بين 14 و15 دقيقة حسب الموسم.")
         }
         .confirmationDialog("استعادة الإعدادات الافتراضية للمواقيت؟", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("استعادة") {
                 let d = SettingsData()
                 store.s.fajrAngle = d.fajrAngle; store.s.fajrFadAngle = d.fajrFadAngle; store.s.maghribFadAngle = d.maghribFadAngle
                 store.s.maghribMode = d.maghribMode; store.s.maghribMin = d.maghribMin; store.s.maghribAngle = d.maghribAngle
-                store.s.fajrDelay = d.fajrDelay; store.s.dhuhrDelay = d.dhuhrDelay; store.s.maghribDelay = d.maghribDelay
+                store.s.fajrDelay = d.fajrDelay; store.s.fajrMode = d.fajrMode; store.s.fajrPrayerAngle = d.fajrPrayerAngle; store.s.dhuhrDelay = d.dhuhrDelay; store.s.maghribDelay = d.maghribDelay
                 store.s.hijriAdj = d.hijriAdj; store.s.h24 = d.h24
                 store.rescheduleNotifications()
             }

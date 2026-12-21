@@ -112,37 +112,47 @@ func worksList(night: Bool, wd: Int) -> [WorkItem] {
 }
 
 // المناسبات: [شهر هجري، يوم (0 = آخر يوم في الشهر)، العنوان]
-let OCCASIONS: [(Int, Int, String)] = [
-    (1, 1, "رأس السنة الهجرية"), (1, 2, "وصول الإمام الحسين (ع) إلى كربلاء سنة 61 هجرية"),
-    (1, 10, "ذكرى استشهاد الإمام الحسين (ع) — عاشوراء"), (1, 25, "ذكرى استشهاد الإمام زين العابدين (ع) على رواية"),
-    (2, 7, "مولد الإمام موسى الكاظم (ع) سنة 128 هجرية على رواية"), (2, 20, "أربعين الإمام الحسين (ع)"),
-    (2, 28, "ذكرى وفاة النبي الأكرم (ص) واستشهاد الإمام الحسن المجتبى (ع)"), (2, 0, "ذكرى استشهاد الإمام الرضا (ع)"),
-    (3, 1, "ليلة المبيت وهجرة النبي الأكرم (ص) من مكة"), (3, 8, "ذكرى استشهاد الإمام الحسن العسكري (ع)"),
-    (3, 9, "بداية إمامة الإمام المهدي (عج)"), (3, 17, "مولد النبي الأكرم (ص) والإمام جعفر الصادق (ع)"),
-    (4, 8, "مولد الإمام الحسن العسكري (ع) سنة 232 هجرية"),
-    (5, 5, "مولد السيدة زينب (ع)"), (5, 13, "ذكرى استشهاد السيدة الزهراء (ع) — رواية الخمسة والسبعين يوماً"),
-    (6, 3, "ذكرى استشهاد السيدة الزهراء (ع) — رواية الخمسة والتسعين يوماً"), (6, 20, "مولد السيدة فاطمة الزهراء (ع)"),
-    (7, 1, "مولد الإمام محمد الباقر (ع) سنة 57 هجرية"), (7, 2, "ولادة الإمام علي بن محمد الهادي (ع) سنة 212 هجرية على رواية"),
-    (7, 3, "ذكرى استشهاد الإمام علي الهادي (ع) سنة 254 هجرية"), (7, 10, "مولد الإمام محمد الجواد (ع) سنة 195 هجرية"),
-    (7, 13, "مولد أمير المؤمنين علي بن أبي طالب (ع)"), (7, 15, "ذكرى وفاة السيدة زينب (ع) على رواية"),
-    (7, 25, "ذكرى استشهاد الإمام موسى الكاظم (ع) سنة 183 هجرية"), (7, 27, "المبعث النبوي الشريف"),
-    (8, 3, "مولد الإمام الحسين (ع)"), (8, 4, "مولد أبي الفضل العباس (ع)"), (8, 5, "مولد الإمام زين العابدين (ع)"),
-    (8, 11, "مولد علي الأكبر (ع)"), (8, 15, "مولد الإمام المهدي (عج) سنة 255 هجرية"),
-    (9, 1, "بداية شهر رمضان المبارك"), (9, 10, "ذكرى وفاة السيدة خديجة الكبرى (ع)"), (9, 15, "مولد الإمام الحسن المجتبى (ع)"),
-    (9, 17, "ذكرى غزوة بدر الكبرى"), (9, 19, "ليلة القدر الأولى وذكرى ضربة أمير المؤمنين (ع)"),
-    (9, 21, "ذكرى استشهاد أمير المؤمنين (ع)"), (9, 23, "ليلة القدر الكبرى"),
-    (10, 1, "عيد الفطر"), (10, 25, "ذكرى استشهاد الإمام جعفر الصادق (ع) سنة 148 هجرية"),
-    (11, 1, "مولد السيدة فاطمة المعصومة (ع)"), (11, 11, "مولد الإمام علي الرضا (ع) سنة 148 هجرية"),
-    (11, 25, "يوم دحو الأرض"), (11, 0, "ذكرى استشهاد الإمام محمد الجواد (ع)"),
-    (12, 1, "ذكرى زواج أمير المؤمنين والسيدة الزهراء (ع) على رواية"), (12, 7, "ذكرى استشهاد الإمام محمد الباقر (ع)"),
-    (12, 8, "يوم التروية"), (12, 9, "يوم عرفة وذكرى استشهاد مسلم بن عقيل (ع)"), (12, 10, "عيد الأضحى"),
-    (12, 15, "ولادة الإمام علي الهادي (ع) على رواية"), (12, 18, "عيد الغدير"), (12, 24, "يوم المباهلة"),
-]
-
 /// مناسبات يوم هجري معيّن (lastDay: هل هو آخر يوم في الشهر)
 func occasionsOn(_ h: HijriDate, lastDay: Bool) -> [String] {
-    OCCASIONS.filter { $0.0 == h.m && ($0.1 == h.d || ($0.1 == 0 && lastDay)) }.map { $0.2 }
+    OccStore.shared.items.filter { $0.m == h.m && ($0.d == h.d || ($0.d == 0 && lastDay)) }.map { $0.t }
 }
+
+struct Occ { let m: Int; let d: Int; let t: String }
+
+/// المناسبات: نسخة داخل التطبيق، وتُحدَّث من GitHub بلا إعادة تثبيت (تُحفظ آخر نسخة في الجهاز)
+final class OccStore: ObservableObject {
+    static let shared = OccStore()
+    static let remote = "https://raw.githubusercontent.com/nbk0909/mawaqit-ios-/main/data/occasions.json"
+    @Published var items: [Occ] = []
+    private let cacheKey = "occasions.cache.v1"
+
+    init() {
+        if let d = UserDefaults.standard.data(forKey: cacheKey), let l = OccStore.parse(d), !l.isEmpty { items = l }
+        else if let u = Bundle(for: BundleToken.self).url(forResource: "occasions", withExtension: "json") ?? Bundle.main.url(forResource: "occasions", withExtension: "json"),
+                let d = try? Data(contentsOf: u), let l = OccStore.parse(d) { items = l }
+    }
+
+    static func parse(_ d: Data) -> [Occ]? {
+        guard let j = try? JSONSerialization.jsonObject(with: d) else { return nil }
+        let arr: [Any]? = (j as? [String: Any])?["items"] as? [Any] ?? (j as? [Any])
+        guard let rows = arr else { return nil }
+        var out: [Occ] = []
+        for r in rows {
+            guard let a = r as? [Any], a.count >= 3, let m = (a[0] as? NSNumber)?.intValue, let dd = (a[1] as? NSNumber)?.intValue, let t = a[2] as? String else { continue }
+            out.append(Occ(m: m, d: dd, t: t))
+        }
+        return out
+    }
+
+    @MainActor func refresh() async {
+        guard let u = URL(string: OccStore.remote + "?t=\(Int(Date().timeIntervalSince1970 / 3600))") else { return }
+        guard let (d, r) = try? await URLSession.shared.data(from: u), (r as? HTTPURLResponse)?.statusCode == 200,
+              let l = OccStore.parse(d), !l.isEmpty else { return }
+        items = l
+        UserDefaults.standard.set(d, forKey: cacheKey)
+    }
+}
+private final class BundleToken {}
 
 let QUIZ: [(String, [String], Int)] = [
     ("كم عدد سور القرآن الكريم؟", ["114", "110", "120", "99"], 0),
