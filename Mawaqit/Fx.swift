@@ -10,7 +10,7 @@ struct BlurIn: ViewModifier {
     var key: String = ""
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var shown = false
-    func body(content: Content) -> some View {
+    func body(content: Self.Content) -> some View {
         content
             .blur(radius: reduce || shown ? 0 : 8)
             .opacity(reduce || shown ? 1 : 0)
@@ -29,7 +29,7 @@ struct StaggerIn: ViewModifier {
     let index: Int
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var shown = false
-    func body(content: Content) -> some View {
+    func body(content: Self.Content) -> some View {
         content
             .opacity(reduce || shown ? 1 : 0)
             .scaleEffect(reduce || shown ? 1 : 0.92)
@@ -44,7 +44,7 @@ struct StaggerIn: ViewModifier {
 struct Shiny: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var phase: CGFloat = -1
-    func body(content: Content) -> some View {
+    func body(content: Self.Content) -> some View {
         content.overlay {
             if !reduce {
                 GeometryReader { g in
@@ -69,7 +69,7 @@ struct StarBorder: ViewModifier {
     let color: Color
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var angle: Double = 0
-    func body(content: Content) -> some View {
+    func body(content: Self.Content) -> some View {
         content.overlay {
             if !reduce {
                 RoundedRectangle(cornerRadius: radius)
@@ -86,8 +86,8 @@ struct StarBorder: ViewModifier {
 /// CountUp: الأرقام تتدحرج عند تغيّرها
 struct RollingDigits: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduce
-    func body(content: Content) -> some View {
-        if reduce { content } else { content.contentTransition(.numericText()) }
+    func body(content: Self.Content) -> some View {
+        Group { if reduce { content } else { content.contentTransition(.numericText()) } }
     }
 }
 
