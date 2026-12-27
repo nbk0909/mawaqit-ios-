@@ -182,20 +182,23 @@ struct HomeView: View {
         return HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(store.t("الصلاة القادمة", "Next prayer")).font(F(15)).foregroundColor(Palette.hex(0xd9ccf0))
-                Text(name).font(F(30, .heavy)).foregroundColor(.white)
+                Text(name).font(F(30, .heavy)).foregroundColor(.white).blurIn(key: name)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 8) {
                 Text(store.fmt(np.min).t).font(N(42, .heavy)).foregroundColor(.white)
                     .environment(\.layoutDirection, .leftToRight)
+                    .rollingDigits().animation(.spring(response: 0.4), value: np.min)
                 HStack(spacing: 8) {
                     Text(store.t("بعد", "in")).font(F(16))
                     Text(cd(np)).font(N(16)).environment(\.layoutDirection, .leftToRight)
+                        .rollingDigits().animation(.easeOut(duration: 0.3), value: cd(np))
                 }.foregroundColor(.white)
             }
         }
         .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 14)
         .background(p.dark, in: RoundedRectangle(cornerRadius: 24))
+        .starBorder(24, p.gold)
         .padding(.bottom, 12)
     }
 
@@ -205,7 +208,7 @@ struct HomeView: View {
         let sel = np.key == viewKey ? np.id : ""
         let items: [(String, Double, String)] = [("fajr", t.pFajr, "pfajr"), ("dhuhr", t.pDhuhr, "pdhuhr"), ("maghrib", t.pMaghrib, "pmaghrib")]
         return HStack(spacing: 9) {
-            ForEach(items, id: \.0) { it in
+            ForEach(Array(items.enumerated()), id: \.element.0) { idx, it in
                 Button { meaning = prayerMeaning(it.2) } label: {
                     VStack(spacing: 6) {
                         HStack(alignment: .top, spacing: 1) {
@@ -220,6 +223,7 @@ struct HomeView: View {
                     .background(sel == it.0 ? p.sel : p.card, in: RoundedRectangle(cornerRadius: 18))
                     .overlay(RoundedRectangle(cornerRadius: 18).stroke(sel == it.0 ? p.brown : p.line, lineWidth: sel == it.0 ? 2 : 1.5))
                 }
+                .staggerIn(idx)
             }
         }
     }
@@ -256,7 +260,7 @@ struct HomeView: View {
         let cols = Array(repeating: GridItem(.flexible(), spacing: 4), count: 3)
         return VStack(spacing: 8) {
             LazyVGrid(columns: cols, spacing: 12) {
-                ForEach(GRID, id: \.id) { g in
+                ForEach(Array(GRID.enumerated()), id: \.element.id) { gi, g in
                     Button { meaning = MeaningInfo(title: g.ar, body: MEANING[g.id] ?? "") } label: {
                         VStack(spacing: 3) {
                             Text(store.en ? g.en : g.ar).font(F(12)).foregroundColor(p.ink2).lineLimit(1).minimumScaleFactor(0.7)
@@ -268,6 +272,7 @@ struct HomeView: View {
                         }
                         .frame(maxWidth: .infinity)
                     }
+                    .staggerIn(gi + 3)
                 }
             }
         }
@@ -288,11 +293,12 @@ struct HomeView: View {
         if !list.isEmpty {
             Button { path.append(.occasions) } label: {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(store.t("مناسبة اليوم", "Today's occasion")).font(F(14.5)).foregroundColor(p.ink2)
-                    ForEach(Array(list.enumerated()), id: \.offset) { _, t in
+                    Text(store.t("مناسبة اليوم", "Today's occasion")).font(F(14.5)).foregroundColor(p.ink2).shiny()
+                    ForEach(Array(list.enumerated()), id: \.offset) { oi, t in
                         Text((list.count > 1 ? "- " + t : t) as String).font(F(17.5, .heavy)).foregroundColor(p.txt)
                             .multilineTextAlignment(.leading).lineSpacing(6)
                             .fixedSize(horizontal: false, vertical: true)
+                            .blurIn(delay: 0.15 * Double(oi), key: t)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
