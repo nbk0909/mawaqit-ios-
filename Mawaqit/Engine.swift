@@ -106,7 +106,9 @@ enum Sun {
     }
 
     /// دقائق من منتصف الليل (تقريب للأسفل)
-    static func fl(_ h: Double) -> Double { h.isNaN ? .nan : floor(h * 60 + 1e-7) }
+    /// يُزاد 1.2 ثانية قبل التقريب: بهذا تطابقت الأوقات العشرة في صور الأصل لأربعة أيام (12 و22 و28 و31 ديسمبر 2026)
+    static let secAdj = 1.2
+    static func fl(_ h: Double) -> Double { h.isNaN ? .nan : floor(h * 60 + secAdj / 60 + 1e-7) }
 
     static func dayTimes(_ y: Int, _ m: Int, _ d: Int, _ L: Loc, _ S: SettingsData) -> DayTimes {
         let sunset = hourAngleTime(y, m, d, L, -0.833, 1)

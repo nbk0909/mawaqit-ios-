@@ -44,7 +44,35 @@ final class Content {
     private(set) lazy var index: [Int: MafText] = {
         var d: [Int: MafText] = [:]
         for s in sections { for h in s.heads { for t in h.texts { d[t.id] = t } } }
+        for (i, w) in fridayNightParts.enumerated() { d[9001 + i] = w }
         return d
+    }()
+
+    /// أعمال ليلة الجمعة من نص مفاتيح الجنان (رقم 36) مقسّمة على أعمالها كما رقّمها الكتاب
+    static let fridayNightTitles: [(String, [Int])] = [
+        ("الإكثار من التسبيح والتكبير والتهليل والصلاة على محمد وآله", Array(0...5)),
+        ("قراءة سور ليلة الجمعة وصلواتها المأثورة", Array(6...14)),
+        ("قراءة سورة الجمعة في فريضتي المغرب والعشاء", [15]),
+        ("ترك إنشاد الشعر", [16]),
+        ("الإكثار من الدعاء للإخوان المؤمنين", [17]),
+        ("الأدعية المأثورة في ليلة الجمعة", Array(18...23)),
+        ("دعاء كميل", [24]),
+        ("دعاء: اللهم يا شاهد كل نجوى", [25]),
+        ("ذكر: يا دائم الفضل على البرية، عشر مرات", [26]),
+        ("أكل الرمان", [27, 28]),
+        ("دعاء السحر في ليلة الجمعة", [30, 31, 32]),
+        ("بين نافلة الصبح وفريضته وعند طلوع فجر الجمعة", [29, 33, 34])
+    ]
+
+    private(set) lazy var fridayNightParts: [MafText] = {
+        var src: MafText? = nil
+        for s in sections { for h in s.heads { for t in h.texts where t.id == 36 { src = t } } }
+        guard let t = src else { return [] }
+        let lines = t.body.components(separatedBy: "\n")
+        guard lines.count >= 35 else { return [] }
+        return Content.fridayNightTitles.enumerated().map { i, it in
+            MafText(id: 9001 + i, title: it.0, body: it.1.map { lines[$0] }.joined(separator: "\n"), head: t.title, sec: t.sec)
+        }
     }()
 
     private(set) lazy var sortedTexts: [MafText] = index.values.sorted { $0.id < $1.id }
@@ -96,7 +124,11 @@ func worksList(night: Bool, wd: Int) -> [WorkItem] {
     L.append(WorkItem(t: "زيارة يوم " + WD_AR[wd] + " — " + DAY_ZY_NAME[wd], ids: DAY_ZY[wd]!))
     let azkar = Array(323...344)
     if night {
-        if wd == 5 { L.append(WorkItem(t: "أعمال ليلة الجمعة", ids: [36])); L.append(WorkItem(t: "دعاء كميل", ids: [50])) }
+        if wd == 5 {
+            let parts = Content.shared.fridayNightParts
+            if parts.isEmpty { L.append(WorkItem(t: "أعمال ليلة الجمعة", ids: [36])); L.append(WorkItem(t: "دعاء كميل", ids: [50])) }
+            else { for (i, p) in parts.enumerated() { L.append(WorkItem(t: p.title, ids: i == 6 ? [p.id, 50] : [p.id])) } }
+        }
         L += [WorkItem(t: "تعقيب صلاة المغرب", ids: [25]), WorkItem(t: "تعقيب صلاة العشاء", ids: [26]),
               WorkItem(t: "ما يُعمل من الغروب إلى النوم", ids: [321]), WorkItem(t: "أذكار ودعوات المساء", ids: azkar),
               WorkItem(t: "الانتباه من النوم وصلاة الليل", ids: [322]), WorkItem(t: "التعقيبات العامة", ids: [22])]
