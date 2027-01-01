@@ -141,7 +141,7 @@ struct HomeView: View {
         let en = store.en
         var pre = ""
         if k == tk { pre = store.t("اليوم", "Today") } else if k == tk + DAY_MS { pre = store.t("غداً", "Tomorrow") } else if k == tk - DAY_MS { pre = store.t("أمس", "Yesterday") }
-        let main = en ? "\(WD_EN[f.wd].prefix(3)) \(f.d) \(MON_EN[f.m - 1].prefix(3)) \(f.y)" : "\(WD_AR[f.wd]) \(f.d) \(MON_AR[f.m - 1]) \(f.y)"
+        let main = en ? "\(WD_EN[f.wd].prefix(3)) \(dateText(f.y, f.m, f.d))" : "\(WD_AR[f.wd]) \(dateText(f.y, f.m, f.d))"
         _ = pre  // التطبيق الأصلي يعرض التاريخ بلا «اليوم/غداً/أمس»
         return main
         return en ? pre + ", " + main : pre + " " + main
@@ -410,7 +410,7 @@ struct HomeView: View {
     func shareText() -> String {
         let L = store.loc(), f = fromKey(viewKey), t = store.times(viewKey)
         func g(_ m: Double) -> String { let v = store.fmt(m); return v.t + (v.s.isEmpty ? "" : " " + v.s) }
-        return "🕌 مواقيت الصلاة — \(L.name)\n\(WD_AR[f.wd]) \(f.d) \(MON_AR[f.m - 1]) \(f.y)\n\(store.hijriStr(viewKey))\n\nالإمساك / أذان الفجر: \(g(t.fajr))\nصلاة الفجر: \(g(t.pFajr))\nشروق الشمس: \(g(t.sunrise))\nالظهرين: \(g(t.pDhuhr))\nغروب الشمس: \(g(t.sunset))\nالعشائين: \(g(t.pMaghrib))\nمنتصف الليل: \(g(t.midnight))"
+        return "🕌 مواقيت الصلاة — \(L.name)\n\(WD_AR[f.wd]) \(dateText(f.y, f.m, f.d))\n\(store.hijriStr(viewKey))\n\nالإمساك / أذان الفجر: \(g(t.fajr))\nصلاة الفجر: \(g(t.pFajr))\nشروق الشمس: \(g(t.sunrise))\nالظهرين: \(g(t.pDhuhr))\nغروب الشمس: \(g(t.sunset))\nالعشائين: \(g(t.pMaghrib))\nمنتصف الليل: \(g(t.midnight))"
     }
 
     // ===== الأوراق =====

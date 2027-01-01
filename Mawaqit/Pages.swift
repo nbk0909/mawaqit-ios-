@@ -641,7 +641,7 @@ struct OccasionsView: View {
                     .frame(width: 58).padding(.vertical, 6).background(store.p.box, in: RoundedRectangle(cornerRadius: 12))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(x.t).font(.system(size: 15.5, weight: .heavy)).multilineTextAlignment(.leading)
-                        Text("\(WD_AR[f.wd]) \(f.d) \(MON_AR[f.m - 1]) \(f.y)" as String).font(.system(size: 12.5, weight: .bold)).foregroundColor(store.p.muted)
+                        Text("\(WD_AR[f.wd]) \(dateText(f.y, f.m, f.d))" as String).font(.system(size: 12.5, weight: .bold)).foregroundColor(store.p.muted)
                     }
                     Spacer(minLength: 4)
                     Text(x.i == 0 ? "اليوم" : x.i == 1 ? "غداً" : "بعد\n\(x.i) يوم" as String)

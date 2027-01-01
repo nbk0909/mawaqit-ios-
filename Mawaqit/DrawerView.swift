@@ -233,7 +233,7 @@ enum HomeShare {
         let k = store.autoDateKey()
         let L = store.loc(), f = fromKey(k), t = store.times(k)
         func g(_ m: Double) -> String { let v = store.fmt(m); return v.t + (v.s.isEmpty ? "" : " " + v.s) }
-        return "🕌 مواقيت الصلاة — \(L.name)\n\(WD_AR[f.wd]) \(f.d) \(MON_AR[f.m - 1]) \(f.y)\n\(store.hijriStr(k))\n\nالإمساك / أذان الفجر: \(g(t.fajr))\nصلاة الفجر: \(g(t.pFajr))\nشروق الشمس: \(g(t.sunrise))\nالظهرين: \(g(t.pDhuhr))\nغروب الشمس: \(g(t.sunset))\nالعشائين: \(g(t.pMaghrib))\nمنتصف الليل: \(g(t.midnight))"
+        return "🕌 مواقيت الصلاة — \(L.name)\n\(WD_AR[f.wd]) \(dateText(f.y, f.m, f.d))\n\(store.hijriStr(k))\n\nالإمساك / أذان الفجر: \(g(t.fajr))\nصلاة الفجر: \(g(t.pFajr))\nشروق الشمس: \(g(t.sunrise))\nالظهرين: \(g(t.pDhuhr))\nغروب الشمس: \(g(t.sunset))\nالعشائين: \(g(t.pMaghrib))\nمنتصف الليل: \(g(t.midnight))"
     }
 
     @MainActor static func image(_ store: AppStore) -> Image? {
@@ -256,7 +256,7 @@ struct TimesCard: View {
                 Text(L.name).font(.system(size: 46, weight: .bold)).foregroundColor(Palette.hex(0xe4d9f5))
             }
             .frame(maxWidth: .infinity).frame(height: 330).background(Palette.hex(0x5b3a9e))
-            Text("\(WD_AR[f.wd]) \(f.d) \(MON_AR[f.m - 1]) \(f.y)" as String).font(.system(size: 60, weight: .heavy)).foregroundColor(Palette.hex(0x221a33)).padding(.top, 70)
+            Text("\(WD_AR[f.wd]) \(dateText(f.y, f.m, f.d))" as String).font(.system(size: 60, weight: .heavy)).foregroundColor(Palette.hex(0x221a33)).padding(.top, 70)
             Text(store.hijriStr(k)).font(.system(size: 46, weight: .bold)).foregroundColor(Palette.hex(0x5b3a9e)).padding(.top, 14).padding(.bottom, 40)
             ForEach(Array(rows.enumerated()), id: \.offset) { i, row in
                 let main = i == 1 || i == 3 || i == 5

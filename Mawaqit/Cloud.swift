@@ -44,7 +44,7 @@ func I(_ d: [String: Any], _ k: String) -> Int { (d[k] as? NSNumber)?.intValue ?
 func dateAr(_ s: String) -> String {
     let p = s.prefix(10).split(separator: "-").compactMap { Int($0) }
     guard p.count == 3, (1...12).contains(p[1]) else { return s }
-    return "\(p[2]) \(MON_AR[p[1] - 1]) \(p[0])"
+    return dateText(p[0], p[1], p[2])
 }
 
 func todayISO() -> String {
